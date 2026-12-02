@@ -1,3 +1,4 @@
+
 clear
 clc
 close all
@@ -22,17 +23,16 @@ else
 end
 
 % 3. Escolher os polos desejados
-% Dois polos utilizados no laboratório anterior
-% Terceiro polo mais lento, responsável pela ação integrativa
 p1 = 0.9204 + 0.0597i;
 p2 = 0.9204 - 0.0597i;
 p3 = 0.95;
+
 polos = [p1 p2 p3];
 
 % 4. Calcular os ganhos por alocação de polos
 Ka = place(Aa, Ba, polos);
 
-% 5. Separar os ganhos de realimentação e ação integrativa
+% 5. Separar os ganhos
 K = Ka(1:2);
 Ki = -Ka(3);
 
@@ -44,7 +44,6 @@ disp(Ki)
 
 % 6. Verificar os polos da malha fechada
 Amf = Aa - Ba*Ka;
-
 polos_mf = eig(Amf);
 
 disp('Polos da malha fechada:')
@@ -56,5 +55,50 @@ if all(abs(polos_mf) < 1)
 else
     disp('Sistema em malha fechada instável!');
 end
-    disp('Sistema em malha fechada instável!');
+
+% 8. Executar a simulação do Simulink
+out = sim('simulink13');
+
+% 9. Extrair os dados da simulação
+
+% Entrada da planta
+tu = out.u.Time;
+u = out.u.Data;
+
+% Estados do sistema
+tx = out.x.Time;
+x = out.x.Data;
+
+% Saída da planta
+ty = out.y.Time;
+y = out.y.Data;
+
+% 10. Gráfico dos estados do sistema
+figure(1)
+stairs(tx, x(:,1), 'b', 'LineWidth', 1.5)
+hold on
+stairs(tx, x(:,2), 'r', 'LineWidth', 1.5)
+grid on
+xlabel('Tempo (s)')
+ylabel('Estados')
+title('Estados discretos do sistema')
+legend('x_1(k)', 'x_2(k)', 'Location', 'best')
+hold off
+
+% 11. Gráfico da saída do sistema
+figure(2)
+stairs(ty, y, 'b', 'LineWidth', 1.5)
+grid on
+xlabel('Tempo (s)')
+ylabel('y(k)')
+title('Saída do sistema com ação integrativa')
+
+% 12. Gráfico da entrada da planta
+figure(3)
+stairs(tu, u, 'b', 'LineWidth', 1.5)
+grid on
+xlabel('Tempo (s)')
+ylabel('u(k)')
+title('Entrada da planta com ação integrativa')
+
 end
