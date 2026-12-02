@@ -24,7 +24,10 @@ end
 % 3. Escolher os polos desejados
 % Dois polos utilizados no laboratório anterior
 % Terceiro polo mais lento, responsável pela ação integrativa
-polos = [1e-4 2e-4 0.5];
+p1 = 0.9204 + 0.0597i;
+p2 = 0.9204 - 0.0597i;
+p3 = 0.95;
+polos = [p1 p2 p3];
 
 % 4. Calcular os ganhos por alocação de polos
 Ka = place(Aa, Ba, polos);
@@ -51,5 +54,7 @@ disp(polos_mf)
 if all(abs(polos_mf) < 1)
     disp('Sistema em malha fechada estável!');
 else
+    disp('Sistema em malha fechada instável!');
+end
     disp('Sistema em malha fechada instável!');
 end
